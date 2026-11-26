@@ -90,20 +90,20 @@ def test_rocm10_install_adds_torch_pins_to_the_callers_uv_constraints(tmp_path):
     ]
 
 
-def test_supermimic_rocm72_uses_its_radeon_wheels(tmp_path):
-    result = _run_amd_installer(tmp_path, "7.2", "--env", "supermimic")
+def test_supermimic_rocm102_takes_the_therock_path_with_the_sdk(tmp_path):
+    result = _run_amd_installer(tmp_path, "10.2", "--env", "supermimic")
     assert result.returncode == 42, result.stderr
 
     project = (tmp_path / "uv-project.toml").read_text()
-    assert 'url = "https://repo.radeon.com/rocm/manylinux/rocm-rel-7.2/"' in project
-    assert 'format = "flat"' in project
-    assert '"torch==2.9.1"' in project
-    assert '"torchvision==0.24.0"' in project
-    assert (tmp_path / "uv-constraints.txt").read_text() == "numpy<2\n"
+    assert 'url = "https://therock.example.test/simple"' in project
+    assert '"torch==2.14.0+rocm10.2.0"' in project
+    assert 'rocm-sdk-devel = { index = "pytorch-platform" }' in project
+    assert '    "rocm",\n' in project
+    assert 'torchaudio = { index = "pytorch-platform" }' not in project
 
 
-def test_supermimic_rejects_therock_before_install(tmp_path):
-    result = _run_amd_installer(tmp_path, "10.0", "--env", "supermimic")
+def test_supermimic_rejects_rocm7_before_install(tmp_path):
+    result = _run_amd_installer(tmp_path, "7.2", "--env", "supermimic")
     assert result.returncode == 1
-    assert "SuperMimic" in result.stderr and "--rocm 7.2" in result.stderr
+    assert "SuperMimic" in result.stderr and "--rocm 10.2" in result.stderr
     assert not (tmp_path / "uv-project.toml").exists()
